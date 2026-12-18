@@ -56,7 +56,9 @@ jobs:
           command: |
             # Pinned to 3.7.4: codeceptjs/codeceptjs 3.7.5 and later (including `latest`)
             # no longer include Chrome, which the Puppeteer helper in codecept.conf.js needs.
-            docker create --network host --name tester codeceptjs/codeceptjs:3.7.4 codeceptjs run-multiple --all --steps --verbose
+            # Puppeteer in 3.7.4 looks for its own Chrome 138, but the image ships Google
+            # Chrome 139, so point it at the installed browser.
+            docker create --network host --name tester -e PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome codeceptjs/codeceptjs:3.7.4 codeceptjs run-multiple --all --steps --verbose
             docker cp $(pwd)/lock_login_spa_test.js tester:/tests/lock_login_test.js
             docker cp $(pwd)/codecept.conf.js tester:/tests/codecept.conf.js
             docker start -i tester
